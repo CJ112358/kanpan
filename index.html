@@ -331,8 +331,8 @@
       rows +=
         '<div class="rw" data-code="' + sym(h.code) + '" data-name="' + (h.name || h.code) + '">' +
           '<span><span class="nm">' + (h.name || h.code) + '</span>' +
-            '<span class="qt ' + cls(chg) + '">' + h.code + '</span></span>' +
-          '<span class="px">' + (price != null ? n2(price, price < 10 ? 3 : 2) : "—") + '</span>' +
+            '<span class="qt ' + cls(chg) + '">' + h.code + '</span><small style="font-size:11px">' + qty.toLocaleString('zh-CN') + ' 股</small></span>' +
+          '<span class="px">' + cst.toFixed(3) + '<br>' + (price != null ? n2(price, price < 10 ? 3 : 2) : "—") + '</span>' +
           '<span class="dy ' + cls(rowDay) + '">' + (price != null ? money(rowDay) : "—") + '</span>' +
           '<span class="pn ' + cls(rowPnl) + '">' + (price != null ? money(rowPnl) : "—") + '<small style="display:block;font-size:11px">' + rate + '</small></span>' +
         '</div>';
@@ -354,7 +354,7 @@
       '<div class="a-sub"><span class="' + cls(day) + '">' + (confirmed ? '当日（已核对）' : '当日') + ' <b>' + money(day) + '</b> ' +
         sign(dayPct) + '%</span>' +
         '<span class="' + cls(pnl) + '">累计 <b>' + money(pnl) + '</b></span></div>' +
-      '<div class="hd"><span>名称 / 代码</span><span>现价</span><span>当日</span><span>总盈亏</span></div>' +
+      '<div class="hd"><span>名称 / 持仓</span><span>成本<br>现价</span><span>当日</span><span>总盈亏</span></div>' +
       rows +
       '<div class="foot">' + (a.holdings || []).length + ' 只持仓 · 现金 ' + money(cash) + '</div>' +
     '</div>';
