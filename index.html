@@ -162,6 +162,27 @@ header{margin:0 0 18px}.logo{display:flex;align-items:center;gap:9px;font-size:1
 @media(min-width:800px) and (max-width:1159px){#accts{grid-template-columns:repeat(2,minmax(0,1fr))}.acct:first-child{grid-column:1/-1}.acct:first-child .metrics{grid-template-columns:repeat(4,1fr)}.acct:first-child .rw{grid-template-columns:2fr 1fr 1fr 1fr}.acct:first-child .rw>span:first-child{grid-column:1}}
 @media(min-width:1160px){#accts{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:380px){.acct,.strategy{padding:11px}.rw>span:nth-child(n){font-size:12px}.metrics{font-size:12px}.ic{padding:9px}.ic .p{font-size:15px}.logo{font-size:16px}.logo:before{width:18px}.btn{padding:7px 10px}}
+ 
+.columns{display:none}
+@media(min-width:1160px){
+  #accts{align-items:stretch}
+  .acct{display:flex;flex-direction:column}
+  .acct .rw{flex:1 0 auto;padding:10px 0}
+  .dense .columns,.dense .rw{display:grid;grid-template-columns:minmax(0,1fr) 65px 76px 94px;gap:4px;align-items:center;text-align:right}
+  .dense .columns{font-size:10px;color:var(--mut);padding:9px 0}
+  .dense .columns span:first-child{text-align:left}
+  .dense .rw{padding:7px 0;line-height:1.45}
+  .dense .rw>span:first-child{grid-column:1;display:flex;flex-flow:row wrap;gap:1px 5px;align-items:center;text-align:left}
+  .dense .rw .nm{width:100%;font-size:13px}
+  .dense .rw>span:first-child small{margin:0;font-size:10px!important}
+  .dense .rw>span:nth-child(n){font-size:12px;text-align:right}
+  .dense .rw em{display:none}
+  .dense .rw .qt{font-size:10px}
+}
+@media(min-width:1160px) and (max-width:1280px){
+  .dense .columns,.dense .rw{grid-template-columns:minmax(0,1fr) 58px 68px 87px;gap:2px}
+  .dense .rw>span:nth-child(n){font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -379,14 +400,14 @@ header{margin:0 0 18px}.logo{display:flex;align-items:center;gap:9px;font-size:1
     var dayPct = (total - day) > 0 ? day / (total - day) * 100 : 0;
     var pnl = mv - cost;
 
-    return '<div class="acct">' +
+    return '<div class="acct' + (a.holdings.length > 3 ? ' dense' : '') + '">' +
       '<div class="a-h"><span class="a-n">' + (a.name || "账户") + '</span>' +
         '<span class="a-pos">仓位 ' + posPct.toFixed(1) + '%</span></div>' +
       '<div class="label">总资产（元）</div><div class="a-asset">' + money(total) + '</div>' +
       '<div class="metrics"><div class="'+cls(day)+'"><label>当日盈亏'+(confirmed?' · 已核对':'')+'</label>'+money(day)+'<small>'+sign(dayPct)+'%</small></div>'+
       '<div class="'+cls(pnl)+'"><label>累计盈亏</label>'+money(pnl)+'</div>'+
       '<div><label>持仓市值</label>'+money(mv)+'</div><div><label>现金</label>'+money(cash)+'</div></div>'+
-      '<div class="hd"><b>持仓明细</b><span>'+a.holdings.length+' 只</span></div>'+rows+'</div>';
+      '<div class="hd"><b>持仓明细</b><span>'+a.holdings.length+' 只</span></div><div class="columns"><span>名称 / 持仓</span><span>成本 / 现价</span><span>当日盈亏</span><span>总盈亏 / 收益率</span></div>'+rows+'</div>';
   }
 
   function loadStrategy(){
