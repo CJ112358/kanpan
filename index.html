@@ -338,6 +338,9 @@
     var cash = Number(a.cash) || 0;
     var total = mv + cash;
     var posPct = total > 0 ? mv / total * 100 : 0;
+    var todayCN = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+    var confirmed = a.confirmed_day && a.confirmed_day.date === todayCN && Number.isFinite(a.confirmed_day.amount);
+    if (confirmed) day = a.confirmed_day.amount;
     var dayPct = (total - day) > 0 ? day / (total - day) * 100 : 0;
     var pnl = mv - cost;
 
@@ -345,7 +348,7 @@
       '<div class="a-h"><span class="a-n">' + (a.name || "账户") + '</span>' +
         '<span class="a-pos">仓位 ' + posPct.toFixed(1) + '%</span></div>' +
       '<div class="a-asset">' + money(total) + '</div>' +
-      '<div class="a-sub"><span class="' + cls(day) + '">当日 <b>' + money(day) + '</b> ' +
+      '<div class="a-sub"><span class="' + cls(day) + '">' + (confirmed ? '当日（已核对）' : '当日') + ' <b>' + money(day) + '</b> ' +
         sign(dayPct) + '%</span>' +
         '<span class="' + cls(pnl) + '">累计 <b>' + money(pnl) + '</b></span></div>' +
       '<div class="hd"><span>名称 / 数量</span><span>现价</span><span>当日</span><span>累计</span></div>' +
