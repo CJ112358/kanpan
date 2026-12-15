@@ -180,6 +180,9 @@ header{margin:0 0 18px}.logo{display:flex;align-items:center;gap:9px;font-size:1
   .acct .rw>span:nth-child(n){font-size:11px}
 }
 @media(max-width:1100px){.wrap{padding-inline:8px}#accts{gap:8px}.acct{padding:10px}}
+.notice{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 15px;background:#132c32;color:#ecf6fa;border:1px solid #2b5559;border-radius:13px;text-decoration:none;margin-bottom:14px;font-size:14px}
+.notice b{color:#79dfd0}.notice small{margin-left:auto;color:#afc4d3}
+#leaders[open]{display:flex}#review summary{cursor:pointer;color:#79dfd0;margin-top:12px;font-size:13px}
 </style>
 </head>
 <body>
@@ -195,9 +198,10 @@ header{margin:0 0 18px}.logo{display:flex;align-items:center;gap:9px;font-size:1
   <div class="bar" id="bar"><span id="bar-txt"></span></div>
 
   <div class="idx" id="idx"></div>
+  <a class="notice" href="#review"><b>操作提醒</b><span id="next-action">正在读取复盘…</span><small>每日 20:00 复盘 ↓</small></a>
   <div id="accts"></div>
 
-  <section class="strategy"><h2>策略提示<a href="./snap.html">完整排行 ↗</a></h2><div id="signal">读取策略中…</div><div id="leaders"></div></section>
+  <section class="strategy" id="review"><h2>收盘复盘 · 原策略模拟</h2><div id="signal">读取策略中…</div><details open><summary>板块评分排行</summary><div id="leaders"></div></details></section>
   <div class="tip">点击指数或持仓查看分时图 · 盘中每 2 秒刷新<br>个股当日盈亏按昨收估算，账户核对值以券商为准</div>
 </div>
 
@@ -409,20 +413,25 @@ header{margin:0 0 18px}.logo{display:flex;align-items:center;gap:9px;font-size:1
 
   function loadStrategy(){
     var box=document.getElementById("signal"), leaders=document.getElementById("leaders");
-    fetch("./snap.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(data){
-      var sig=data.signal;
+    fetch("./review.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(data){
+      var sig=data;
       if(!sig || !sig.date || !sig.advice) throw Error();
       var old=sig.date!==new Date(Date.now()+28800000).toISOString().slice(0,10);
-      box.textContent=(old?"历史参考 · ":"")+"基准日 "+sig.date+" · "+sig.reg_txt+" · 入选门槛 "+sig.need_score+" 分";
+      var age=Math.round((Date.parse(new Date(Date.now()+28800000).toISOString().slice(0,10))-Date.parse(sig.date))/86400000);
+      var prefix=age>1?"历史参考 · ":old?"上次收盘 · ":"收盘 · ";
+      document.getElementById("next-action").textContent=prefix+sig.date+" · "+sig.reg_txt+" · "+sig.advice.title;
+      box.textContent=prefix+sig.date+" · "+sig.reg_txt+(sig.need_score==null?" · 暂停新建仓":" · 入选门槛 "+sig.need_score+" 分");
       var title=document.createElement("strong");
-      title.textContent=sig.advice.title.replace(/^今天[：:]/,"");
+      title.textContent=(age>1?"历史信号 · ":"下一交易日 · ")+sig.advice.title;
       box.appendChild(title);
       (sig.advice.detail||[]).forEach(function(t){var line=document.createElement("div");line.textContent=t;box.appendChild(line)});
       leaders.textContent="";
-      (sig.top||[]).slice(0,5).forEach(function(x,i){var tag=document.createElement("span");tag.textContent=(i+1)+"  "+x.name+"  "+Number(x.score).toFixed(1)+" 分";leaders.appendChild(tag)});
-    }).catch(function(){leaders.textContent="";box.textContent="策略快照暂不可用，请稍后刷新。"});
+      (sig.top||[]).slice(0,8).forEach(function(x,i){var tag=document.createElement("span");tag.textContent=(i+1)+"  "+x.name+"  "+Number(x.score).toFixed(1)+" 分";leaders.appendChild(tag)});
+    }).catch(function(){document.getElementById("next-action").textContent="复盘暂不可用";leaders.textContent="";box.textContent="策略快照暂不可用，请稍后刷新。"});
   }
   loadStrategy();
+  setInterval(loadStrategy, 300000);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)loadStrategy();});
   document.getElementById("btn").addEventListener("click",loadStrategy);
 
   function render(q) {
