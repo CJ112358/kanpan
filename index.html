@@ -129,6 +129,39 @@
     .m-name{font-size:18px}
     .m-px{font-size:34px}
   }
+ 
+:root{--bg:#0b111b;--card:#141e2c;--line:#283548;--mut:#b1bfd1;--muted2:#95a8c2;--txt:#edf4ff}
+.wrap{max-width:1560px;padding:calc(16px + env(safe-area-inset-top)) clamp(10px,2vw,30px) 30px;font-variant-numeric:tabular-nums}
+header{margin:0 0 18px}.logo{display:flex;align-items:center;gap:9px;font-size:19px}
+.logo:before{content:"";width:26px;height:26px;background:#64d4ce;clip-path:polygon(0 70%,32% 36%,52% 55%,100% 2%,100% 32%,53% 86%,32% 67%,0 100%)}
+.btn{background:#1b2b3e;color:#c5e9ff;padding:9px 16px;cursor:pointer}
+.idx{gap:1px;background:var(--line);border:1px solid var(--line);border-radius:15px;overflow:hidden;margin-bottom:16px}
+.ic{border:none;border-radius:0;display:grid;grid-template-columns:auto auto;align-items:baseline;padding:12px 15px}
+.ic .n{grid-column:1/-1;margin-bottom:4px}.ic .c{text-align:right}
+#accts{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.acct,.strategy{padding:16px;margin:0;border:1px solid var(--line);border-radius:17px;background:var(--card);min-width:0}
+.acct:first-child{border-color:#346667;background:linear-gradient(155deg,#183439,#141e2c 42%)}
+.a-h{align-items:center;margin-bottom:14px}.a-n{font-size:17px}.a-pos{color:#bcd2e6;background:#ffffff0c;padding:5px 10px;border-radius:20px}
+.a-asset{font-size:clamp(24px,2vw,31px);letter-spacing:-.6px;margin:4px 0 12px}
+.label,.metrics label,.rw em{font-size:11px;font-style:normal;color:var(--mut);font-weight:450;display:block}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px 6px;padding:12px 0 16px;border-top:1px solid #ffffff12;font-size:14px;font-weight:650}
+.metrics label{margin-bottom:5px}.metrics small{font-size:11px;margin-left:4px}
+.hd{margin:0;border:none;background:#ffffff06;padding:8px;border-radius:6px;font-size:12px;justify-content:space-between}
+.rw{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:9px 3px;padding:14px 0;border-color:var(--line);line-height:1.5}
+.rw>span:nth-child(n){width:auto;min-width:0;font-size:13px}
+.rw>span:first-child{grid-column:1/-1;flex-direction:row;align-items:center;gap:7px}
+.rw .nm{font-size:14px}.rw .qt{color:var(--muted2);font-size:11px}.rw small{color:inherit}
+.rw>span:first-child small{margin-left:auto;white-space:nowrap;color:#c6d3e6}
+.rw>span.px{text-align:left}.rw .pn small{font-weight:500}
+.rw:hover,.ic:hover{background-color:#203044}.rw:last-child{padding-bottom:0}
+.strategy{margin-top:16px}.strategy a{color:#72dcd2;text-decoration:none;font-size:13px}
+.strategy h2{font-size:17px;display:flex;justify-content:space-between;align-items:center;margin:0 0 12px}
+#signal{font-size:13px;line-height:1.75;color:var(--mut)}#signal strong{display:block;color:var(--txt);font-size:17px;margin:6px 0}
+#leaders{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#leaders span{background:#203145;border-radius:8px;padding:7px 10px;color:#d3e8ff;font-size:12px}
+@media(min-width:600px){.idx{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:800px) and (max-width:1159px){#accts{grid-template-columns:repeat(2,minmax(0,1fr))}.acct:first-child{grid-column:1/-1}.acct:first-child .metrics{grid-template-columns:repeat(4,1fr)}.acct:first-child .rw{grid-template-columns:2fr 1fr 1fr 1fr}.acct:first-child .rw>span:first-child{grid-column:1}}
+@media(min-width:1160px){#accts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:380px){.acct,.strategy{padding:11px}.rw>span:nth-child(n){font-size:12px}.metrics{font-size:12px}.ic{padding:9px}.ic .p{font-size:15px}.logo{font-size:16px}.logo:before{width:18px}.btn{padding:7px 10px}}
 </style>
 </head>
 <body>
@@ -146,8 +179,8 @@
   <div class="idx" id="idx"></div>
   <div id="accts"></div>
 
-  <div class="tip">红涨绿跌 · 行情来自交易所公开接口<br>盘中约 2 秒刷新，收盘后停止 · 本页不依赖任何电脑<br>点击指数或个股可查看实时分时图<br>
-    <a href="./snap.html" style="color:#6d8fff;text-decoration:none;font-weight:650">策略建议与板块排行 →</a></div>
+  <section class="strategy"><h2>策略提示<a href="./snap.html">完整排行 ↗</a></h2><div id="signal">读取策略中…</div><div id="leaders"></div></section>
+  <div class="tip">点击指数或持仓查看分时图 · 盘中每 2 秒刷新<br>个股当日盈亏按昨收估算，账户核对值以券商为准</div>
 </div>
 
 <div class="mask" id="mask">
@@ -331,9 +364,9 @@
         '<div class="rw" data-code="' + sym(h.code) + '" data-name="' + (h.name || h.code) + '">' +
           '<span><span class="nm">' + (h.name || h.code) + '</span>' +
             '<span class="qt ' + cls(chg) + '">' + h.code + '</span><small style="font-size:11px">' + qty.toLocaleString('zh-CN') + ' 股</small></span>' +
-          '<span class="px">' + cst.toFixed(3) + '<br>' + (price != null ? n2(price, price < 10 ? 3 : 2) : "—") + '</span>' +
-          '<span class="dy ' + cls(rowDay) + '">' + (price != null ? money(rowDay) : "—") + '</span>' +
-          '<span class="pn ' + cls(rowPnl) + '">' + (price != null ? money(rowPnl) : "—") + '<small style="display:block;font-size:11px">' + rate + '</small></span>' +
+          '<span class="px"><em>成本 / 现价</em>' + cst.toFixed(3) + '<br>' + (price != null ? n2(price, price < 10 ? 3 : 2) : "—") + '</span>' +
+          '<span class="dy ' + cls(rowDay) + '">' + '<em>当日盈亏</em>' + (price != null ? money(rowDay) : "—") + '</span>' +
+          '<span class="pn ' + cls(rowPnl) + '">' + '<em>总盈亏 / 收益率</em>' + (price != null ? money(rowPnl) : "—") + '<small style="display:block;font-size:11px">' + rate + '</small></span>' +
         '</div>';
     });
 
@@ -349,15 +382,30 @@
     return '<div class="acct">' +
       '<div class="a-h"><span class="a-n">' + (a.name || "账户") + '</span>' +
         '<span class="a-pos">仓位 ' + posPct.toFixed(1) + '%</span></div>' +
-      '<div class="a-asset">' + money(total) + '</div>' +
-      '<div class="a-sub"><span class="' + cls(day) + '">' + (confirmed ? '当日（已核对）' : '当日') + ' <b>' + money(day) + '</b> ' +
-        sign(dayPct) + '%</span>' +
-        '<span class="' + cls(pnl) + '">累计 <b>' + money(pnl) + '</b></span></div>' +
-      '<div class="hd"><span>名称 / 持仓</span><span>成本<br>现价</span><span>当日</span><span>总盈亏</span></div>' +
-      rows +
-      '<div class="foot">' + (a.holdings || []).length + ' 只持仓 · 现金 ' + money(cash) + '</div>' +
-    '</div>';
+      '<div class="label">总资产（元）</div><div class="a-asset">' + money(total) + '</div>' +
+      '<div class="metrics"><div class="'+cls(day)+'"><label>当日盈亏'+(confirmed?' · 已核对':'')+'</label>'+money(day)+'<small>'+sign(dayPct)+'%</small></div>'+
+      '<div class="'+cls(pnl)+'"><label>累计盈亏</label>'+money(pnl)+'</div>'+
+      '<div><label>持仓市值</label>'+money(mv)+'</div><div><label>现金</label>'+money(cash)+'</div></div>'+
+      '<div class="hd"><b>持仓明细</b><span>'+a.holdings.length+' 只</span></div>'+rows+'</div>';
   }
+
+  function loadStrategy(){
+    var box=document.getElementById("signal"), leaders=document.getElementById("leaders");
+    fetch("./snap.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(data){
+      var sig=data.signal;
+      if(!sig || !sig.date || !sig.advice) throw Error();
+      var old=sig.date!==new Date(Date.now()+28800000).toISOString().slice(0,10);
+      box.textContent=(old?"历史参考 · ":"")+"基准日 "+sig.date+" · "+sig.reg_txt+" · 入选门槛 "+sig.need_score+" 分";
+      var title=document.createElement("strong");
+      title.textContent=sig.advice.title.replace(/^今天[：:]/,"");
+      box.appendChild(title);
+      (sig.advice.detail||[]).forEach(function(t){var line=document.createElement("div");line.textContent=t;box.appendChild(line)});
+      leaders.textContent="";
+      (sig.top||[]).slice(0,5).forEach(function(x,i){var tag=document.createElement("span");tag.textContent=(i+1)+"  "+x.name+"  "+Number(x.score).toFixed(1)+" 分";leaders.appendChild(tag)});
+    }).catch(function(){leaders.textContent="";box.textContent="策略快照暂不可用，请稍后刷新。"});
+  }
+  loadStrategy();
+  document.getElementById("btn").addEventListener("click",loadStrategy);
 
   function render(q) {
     renderIdx(q);
