@@ -70,7 +70,7 @@
   .rw{padding:5px 0;border-top:1px solid rgba(35,44,61,.55);font-variant-numeric:tabular-nums}
   .rw:first-of-type{border-top:0}
   .rw>span:first-child{display:flex;align-items:baseline;min-width:0}
-  .rw .qt{flex:none;white-space:nowrap}
+  .rw>span:first-child{flex-direction:column}.rw .qt{margin-left:0;flex:none;white-space:nowrap}
   .nm{font-size:12.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .qt{font-size:10px;color:var(--muted2);margin-left:4px}
   .px{font-size:12px;font-weight:700}
@@ -319,8 +319,11 @@
       var qty = Number(h.qty) || 0, cst = Number(h.cost) || 0;
       var rowMv = price != null ? price * qty : cst * qty;
       var rowDay = (price != null && prev != null) ? (price - prev) * qty : 0;
-      var rowPnl = price != null ? (price - cst) * qty : 0;
-      mv += rowMv; day += rowDay; cost += cst * qty;
+      var basis = Number.isFinite(h.basis) ? h.basis : cst * qty;
+      if (price == null) rowMv = basis;
+      var rowPnl = price != null ? rowMv - basis : 0;
+      var rate = price != null && basis > 0 ? sign(rowPnl / basis * 100) + "%" : "—";
+      mv += rowMv; day += rowDay; cost += basis;
 
       var chg = d.chg_pct != null ? d.chg_pct
               : (price != null && prev ? (price - prev) / prev * 100 : null);
@@ -328,10 +331,10 @@
       rows +=
         '<div class="rw" data-code="' + sym(h.code) + '" data-name="' + (h.name || h.code) + '">' +
           '<span><span class="nm">' + (h.name || h.code) + '</span>' +
-            '<span class="qt ' + cls(chg) + '">' + (chg == null ? h.code : sign(chg) + "%") + '</span></span>' +
+            '<span class="qt ' + cls(chg) + '">' + h.code + '</span></span>' +
           '<span class="px">' + (price != null ? n2(price, price < 10 ? 3 : 2) : "—") + '</span>' +
           '<span class="dy ' + cls(rowDay) + '">' + (price != null ? money(rowDay) : "—") + '</span>' +
-          '<span class="pn ' + cls(rowPnl) + '">' + (price != null ? money(rowPnl) : "—") + '</span>' +
+          '<span class="pn ' + cls(rowPnl) + '">' + (price != null ? money(rowPnl) : "—") + '<small style="display:block;font-size:11px">' + rate + '</small></span>' +
         '</div>';
     });
 
@@ -351,7 +354,7 @@
       '<div class="a-sub"><span class="' + cls(day) + '">' + (confirmed ? '当日（已核对）' : '当日') + ' <b>' + money(day) + '</b> ' +
         sign(dayPct) + '%</span>' +
         '<span class="' + cls(pnl) + '">累计 <b>' + money(pnl) + '</b></span></div>' +
-      '<div class="hd"><span>名称 / 数量</span><span>现价</span><span>当日</span><span>累计</span></div>' +
+      '<div class="hd"><span>名称 / 代码</span><span>现价</span><span>当日</span><span>总盈亏</span></div>' +
       rows +
       '<div class="foot">' + (a.holdings || []).length + ' 只持仓 · 现金 ' + money(cash) + '</div>' +
     '</div>';
