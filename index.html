@@ -63,8 +63,8 @@
   .hd>span,.rw>span{flex:none}
   .hd>span:first-child,.rw>span:first-child{flex:1 1 0;min-width:0}
   .hd>span:nth-child(2),.rw>span:nth-child(2){width:54px}
-  .hd>span:nth-child(3),.rw>span:nth-child(3){width:64px}
-  .hd>span:nth-child(4),.rw>span:nth-child(4){width:74px}
+  .hd>span:nth-child(3),.rw>span:nth-child(3){width:69px}
+  .hd>span:nth-child(4),.rw>span:nth-child(4){width:82px}
   .hd>span:not(:first-child),.rw>span:not(:first-child){text-align:right}
   .hd{font-size:10px;color:var(--muted2);padding:7px 0 5px;border-top:1px solid var(--line2);margin-top:9px}
   .rw{padding:5px 0;border-top:1px solid rgba(35,44,61,.55);font-variant-numeric:tabular-nums}
@@ -205,15 +205,10 @@
     if (v === null || v === undefined || isNaN(v)) return "—";
     return Number(v).toFixed(d === undefined ? 2 : d);
   }
-  function pnlMoney(v) {
-    var amount = Math.abs(v).toFixed(2);
-    return (v < 0 && amount !== "0.00" ? "-¥" : "¥") + amount;
-  }
   function money(v) {
-    if (v === null || v === undefined || isNaN(v)) return "—";
-    var a = Math.abs(v);
-    var s = a >= 10000 ? (a / 10000).toFixed(2) + "万" : a.toFixed(0);
-    return (v < 0 ? "-¥" : "¥") + s;
+    if (v == null || !Number.isFinite(Number(v))) return "—";
+    var amount = Math.abs(v).toLocaleString("zh-CN", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    return (v < 0 && amount !== "0.00" ? "-¥" : "¥") + amount;
   }
   function cls(v) { return v > 0 ? "up" : (v < 0 ? "down" : "flat"); }
   function sign(v, d) {
@@ -337,8 +332,8 @@
           '<span><span class="nm">' + (h.name || h.code) + '</span>' +
             '<span class="qt ' + cls(chg) + '">' + h.code + '</span><small style="font-size:11px">' + qty.toLocaleString('zh-CN') + ' 股</small></span>' +
           '<span class="px">' + cst.toFixed(3) + '<br>' + (price != null ? n2(price, price < 10 ? 3 : 2) : "—") + '</span>' +
-          '<span class="dy ' + cls(rowDay) + '">' + (price != null ? pnlMoney(rowDay) : "—") + '</span>' +
-          '<span class="pn ' + cls(rowPnl) + '">' + (price != null ? pnlMoney(rowPnl) : "—") + '<small style="display:block;font-size:11px">' + rate + '</small></span>' +
+          '<span class="dy ' + cls(rowDay) + '">' + (price != null ? money(rowDay) : "—") + '</span>' +
+          '<span class="pn ' + cls(rowPnl) + '">' + (price != null ? money(rowPnl) : "—") + '<small style="display:block;font-size:11px">' + rate + '</small></span>' +
         '</div>';
     });
 
@@ -355,9 +350,9 @@
       '<div class="a-h"><span class="a-n">' + (a.name || "账户") + '</span>' +
         '<span class="a-pos">仓位 ' + posPct.toFixed(1) + '%</span></div>' +
       '<div class="a-asset">' + money(total) + '</div>' +
-      '<div class="a-sub"><span class="' + cls(day) + '">' + (confirmed ? '当日（已核对）' : '当日') + ' <b>' + pnlMoney(day) + '</b> ' +
+      '<div class="a-sub"><span class="' + cls(day) + '">' + (confirmed ? '当日（已核对）' : '当日') + ' <b>' + money(day) + '</b> ' +
         sign(dayPct) + '%</span>' +
-        '<span class="' + cls(pnl) + '">累计 <b>' + pnlMoney(pnl) + '</b></span></div>' +
+        '<span class="' + cls(pnl) + '">累计 <b>' + money(pnl) + '</b></span></div>' +
       '<div class="hd"><span>名称 / 持仓</span><span>成本<br>现价</span><span>当日</span><span>总盈亏</span></div>' +
       rows +
       '<div class="foot">' + (a.holdings || []).length + ' 只持仓 · 现金 ' + money(cash) + '</div>' +
