@@ -284,9 +284,9 @@ header{margin:0 0 18px}.logo{display:flex;align-items:center;gap:9px;font-size:1
 
   function isLive() {
     if (/[?&]live=1/.test(location.search)) return true;   // 调试用：强制盘中模式
-    var d = new Date(), w = d.getDay();
+    var d = new Date(Date.now()+28800000), w = d.getUTCDay();
     if (w === 0 || w === 6) return false;
-    var t = d.getHours() * 100 + d.getMinutes();
+    var t = d.getUTCHours() * 100 + d.getUTCMinutes();
     return (t >= 915 && t <= 1135) || (t >= 1255 && t <= 1505);
   }
   function clock() {
@@ -377,13 +377,14 @@ header{margin:0 0 18px}.logo{display:flex;align-items:center;gap:9px;font-size:1
   }
 
   function accountCard(a, q) {
-    var mv = 0, day = 0, cost = 0, rows = "";
+    var mv = 0, day = 0, cost = 0, rows = "", complete = true;
     (a.holdings || []).forEach(function (h) {
       var d = q[sym(h.code)] || {};
       var price = d.price, prev = d.prev;
       var qty = Number(h.qty) || 0, cst = Number(h.cost) || 0;
       var rowMv = price != null ? price * qty : cst * qty;
-      var rowDay = (price != null && prev != null) ? (price - prev) * qty : 0;
+      var rowDay = price > 0 && prev > 0 ? (price - prev) * qty : null;
+      if (rowDay == null) complete = false;
       var basis = Number.isFinite(h.basis) ? h.basis : cst * qty;
       if (price == null) rowMv = basis;
       var rowPnl = price != null ? rowMv - basis : 0;
@@ -406,9 +407,7 @@ header{margin:0 0 18px}.logo{display:flex;align-items:center;gap:9px;font-size:1
     var cash = Number(a.cash) || 0;
     var total = mv + cash;
     var posPct = total > 0 ? mv / total * 100 : 0;
-    var todayCN = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
-    var confirmed = a.confirmed_day && a.confirmed_day.date === todayCN && Number.isFinite(a.confirmed_day.amount);
-    if (confirmed) day = a.confirmed_day.amount;
+    if (!complete) day = null;
     var dayPct = (total - day) > 0 ? day / (total - day) * 100 : 0;
     var pnl = mv - cost;
 
@@ -416,7 +415,7 @@ header{margin:0 0 18px}.logo{display:flex;align-items:center;gap:9px;font-size:1
       '<div class="a-h"><span class="a-n">' + (a.name || "账户") + '</span>' +
         '<span class="a-pos">仓位 ' + posPct.toFixed(1) + '%</span></div>' +
       '<div class="label">总资产（元）</div><div class="a-asset">' + money(total) + '</div>' +
-      '<div class="metrics"><div class="'+cls(day)+'"><label>当日盈亏'+(confirmed?' · 已核对':'')+'</label>'+money(day)+'<small>'+sign(dayPct)+'%</small></div>'+
+      '<div class="metrics"><div class="'+cls(day)+'"><label>当日盈亏 · 估算</label>'+money(day)+'<small>'+(complete ? sign(dayPct)+'%' : '')+'</small></div>'+
       '<div class="'+cls(pnl)+'"><label>累计盈亏</label>'+money(pnl)+'</div>'+
       '<div><label>持仓市值</label>'+money(mv)+'</div><div><label>现金</label>'+money(cash)+'</div></div>'+
       '<div class="hd"><b>持仓明细</b><span>'+a.holdings.length+' 只</span></div><div class="columns"><span>名称 / 持仓</span><span>成本 / 现价</span><span>当日盈亏</span><span>总盈亏 / 收益率</span></div>'+rows+'</div>';
@@ -501,7 +500,13 @@ header{margin:0 0 18px}.logo{display:flex;align-items:center;gap:9px;font-size:1
 
   function schedule() {
     if (timer) { clearInterval(timer); timer = null; }
-    if (isLive()) timer = setInterval(tick, LIVE_MS);
+    var active = isLive();
+    timer = setInterval(function () {
+      if (document.hidden) return;
+      var live = isLive();
+      if (live || active) tick();
+      active = live;
+    }, LIVE_MS);
   }
 
   document.getElementById("btn").addEventListener("click", function () {
